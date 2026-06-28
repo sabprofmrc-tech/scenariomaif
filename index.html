@@ -1,0 +1,985 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Scénario interactif — Chargé d'accueil en agence MAIF</title>
+<style>
+  :root{
+    --maif-orange:#f07d00;
+    --maif-orange-d:#d96e00;
+    --maif-blue:#1b3a6b;
+    --maif-blue-d:#15294a;
+    --maif-blue-l:#eef2f9;
+    --maif-red:#e4032e;
+    --ink:#2a2f3a;
+    --muted:#67707f;
+    --line:#d9e0ea;
+    --green:#1f9d57;
+    --green-bg:#e7f6ee;
+    --red-bg:#fdeaec;
+    --amber:#b97400;
+    --amber-bg:#fff4e2;
+    --card:#ffffff;
+    --bg:#f4f6fa;
+    --shadow:0 2px 10px rgba(27,58,107,.08);
+    --radius:14px;
+  }
+  *{box-sizing:border-box}
+  body{
+    margin:0;font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;
+    color:var(--ink);background:var(--bg);line-height:1.55;-webkit-font-smoothing:antialiased;
+  }
+  .topbar{height:8px;background:linear-gradient(90deg,var(--maif-orange) 0 42%,var(--maif-blue) 42% 100%)}
+  header.hero{
+    background:var(--card);padding:26px 20px 22px;text-align:center;border-bottom:1px solid var(--line);
+  }
+  .badge-ma{display:inline-flex;align-items:center;justify-content:center;gap:10px;margin-bottom:8px}
+  .badge-ma .ma{
+    width:46px;height:46px;border:2px solid var(--maif-blue);border-radius:8px;display:flex;align-items:center;justify-content:center;
+    font-weight:800;color:var(--maif-blue);font-size:15px;position:relative;
+  }
+  .badge-ma .ma::before,.badge-ma .ma::after{content:"〉";position:absolute;color:var(--maif-orange);font-size:20px}
+  .badge-ma .ma::before{left:-12px;transform:scaleX(-1)}
+  .badge-ma .ma::after{right:-12px}
+  .badge-ma .sub{font-size:12px;color:var(--maif-blue);font-weight:700;text-align:left;line-height:1.2}
+  .badge-ma .sub em{display:block;font-weight:400;color:var(--muted);font-style:italic}
+  .maif-logo{
+    display:inline-block;background:var(--maif-red);color:#fff;font-weight:800;letter-spacing:.5px;
+    padding:6px 16px 6px 24px;border-radius:4px;font-size:20px;margin:6px 0;
+    clip-path:polygon(0 0,100% 0,100% 100%,12% 100%,0 60%);
+  }
+  h1.title{font-size:clamp(24px,5vw,38px);color:var(--maif-blue);margin:.2em 0 .1em;font-weight:800;letter-spacing:-.5px}
+  .subtitle{color:var(--muted);font-size:16px;margin:0}
+  .question{max-width:760px;margin:16px auto 0;color:var(--maif-blue);font-weight:700;font-size:clamp(16px,3vw,20px)}
+
+  .wrap{max-width:1080px;margin:0 auto;padding:18px 16px 60px}
+
+  .tabs{display:flex;flex-wrap:wrap;gap:8px;position:sticky;top:0;z-index:30;background:var(--bg);padding:12px 0;margin-bottom:6px}
+  .tab{flex:1 1 150px;border:1px solid var(--line);background:#fff;border-radius:10px;padding:10px 12px;cursor:pointer;text-align:left;transition:.15s;min-width:130px}
+  .tab:hover{border-color:var(--maif-orange)}
+  .tab .lbl{font-size:11px;text-transform:uppercase;letter-spacing:.6px;color:var(--muted);font-weight:700}
+  .tab .nm{font-weight:700;color:var(--maif-blue);font-size:14px}
+  .tab.active{background:var(--maif-blue);border-color:var(--maif-blue)}
+  .tab.active .lbl{color:#cdd8ec}
+  .tab.active .nm{color:#fff}
+  .tab .chk{float:right;color:var(--green);font-weight:800;display:none}
+  .tab.done .chk{display:inline}
+
+  .panel{display:none;animation:fade .25s ease}
+  .panel.active{display:block}
+  @keyframes fade{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:none}}
+
+  .card{background:var(--card);border:1px solid var(--line);border-radius:var(--radius);box-shadow:var(--shadow);padding:18px;margin:14px 0}
+  .card h2{margin:.1em 0 .5em;color:var(--maif-blue);font-size:21px}
+  .card h3{margin:1.1em 0 .4em;color:var(--maif-blue);font-size:16px}
+  .card h4{color:var(--maif-blue)}
+
+  .info-card{display:flex;gap:14px;align-items:flex-start;background:#fff;border-radius:12px;padding:14px 16px;margin:12px 0;border:1px solid var(--line);border-left:4px solid var(--maif-blue)}
+  .info-card .ic{font-size:22px;line-height:1;margin-top:2px}
+  .info-card.mission{border-left-color:var(--maif-orange);background:var(--amber-bg)}
+  .info-card.vigil{border-left-color:#3b6fb6;background:var(--maif-blue-l)}
+  .info-card .h{font-weight:800;color:var(--maif-blue);margin-bottom:4px}
+  .info-card ul{margin:.3em 0;padding-left:18px}
+  .info-card li{margin:3px 0}
+
+  .pill{display:inline-block;background:var(--maif-orange);color:#fff;font-weight:700;border-radius:999px;font-size:12px;padding:3px 11px;margin-bottom:6px}
+
+  .grid2{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+  .grid3{display:grid;grid-template-columns:repeat(3,1fr);gap:10px}
+  .grid4{display:grid;grid-template-columns:repeat(4,1fr);gap:10px}
+  @media(max-width:680px){.grid2,.grid3,.grid4{grid-template-columns:1fr}}
+
+  /* ---- Bulles découverte colorées & cliquables ---- */
+  .discovery{display:grid;grid-template-columns:1fr 1fr;gap:14px}
+  @media(max-width:680px){.discovery{grid-template-columns:1fr}}
+  .bubble{
+    border-radius:14px;padding:14px 16px;border:2px solid;position:relative;background:#fff;transition:.18s;cursor:text;
+  }
+  .bubble .blabel{display:flex;align-items:center;gap:8px;font-weight:800;font-size:14px;margin-bottom:8px}
+  .bubble .num{display:inline-flex;width:24px;height:24px;border-radius:50%;align-items:center;justify-content:center;font-size:13px;font-weight:800;color:#fff;flex:0 0 auto}
+  .bubble input,.bubble select{width:100%;border:1px solid var(--line);border-radius:9px;padding:9px 11px;font-size:14px;font-family:inherit;background:#fff;transition:.15s}
+  .bubble input:focus,.bubble select:focus{outline:none;box-shadow:0 0 0 3px rgba(0,0,0,.06)}
+  .bubble .multi{display:grid;gap:8px}
+  .bubble.c1{border-color:#f07d00;background:#fff7ee}.bubble.c1 .num{background:#f07d00}
+  .bubble.c2{border-color:#1b3a6b;background:#eef2f9}.bubble.c2 .num{background:#1b3a6b}
+  .bubble.c3{border-color:#1f9d57;background:#e9f8ef}.bubble.c3 .num{background:#1f9d57}
+  .bubble.c4{border-color:#9b59b6;background:#f6edfa}.bubble.c4 .num{background:#9b59b6}
+  .bubble.c5{border-color:#0097a7;background:#e6f6f8}.bubble.c5 .num{background:#0097a7}
+  .bubble.c6{border-color:#e4032e;background:#fdecef}.bubble.c6 .num{background:#e4032e}
+  .bubble input.ok,.bubble select.ok{border-color:var(--green);background:var(--green-bg)}
+  .bubble input.ko,.bubble select.ko{border-color:var(--maif-red);background:var(--red-bg)}
+  .bubble .hint{font-size:12px;color:#13643a;margin-top:6px;display:none;font-weight:600}
+  .bubble.show-hint .hint{display:block}
+
+  .field label{display:block;font-weight:700;color:var(--maif-blue);font-size:13.5px;margin-bottom:5px}
+  .field input,.field select,.field textarea{width:100%;border:1px solid var(--line);border-radius:9px;padding:9px 11px;font-size:14px;font-family:inherit;background:#fcfdff;transition:.15s}
+  .field input:focus,.field select:focus,.field textarea:focus{outline:none;border-color:var(--maif-orange);box-shadow:0 0 0 3px rgba(240,125,0,.12)}
+  .field input.ok,.field select.ok{border-color:var(--green);background:var(--green-bg)}
+  .field input.ko,.field select.ko{border-color:var(--maif-red);background:var(--red-bg)}
+  .field .hint{font-size:12px;color:var(--green);margin-top:4px;display:none}
+  .field.show-hint .hint{display:block}
+
+  .btn{border:none;border-radius:10px;padding:11px 18px;font-size:14.5px;font-weight:700;cursor:pointer;font-family:inherit;transition:.15s}
+  .btn-primary{background:var(--maif-orange);color:#fff}.btn-primary:hover{background:var(--maif-orange-d)}
+  .btn-ghost{background:#fff;color:var(--maif-blue);border:1px solid var(--line)}.btn-ghost:hover{border-color:var(--maif-blue)}
+  .btn-blue{background:var(--maif-blue);color:#fff}.btn-blue:hover{background:var(--maif-blue-d)}
+  .btns{display:flex;gap:10px;flex-wrap:wrap;margin-top:14px}
+  .score{margin-left:auto;align-self:center;font-weight:800;color:var(--maif-blue)}
+
+  /* ================= MISSION 1 : layout juxtaposé ================= */
+  .m1-layout{display:grid;grid-template-columns:1fr 380px;gap:14px;align-items:start}
+  @media(max-width:900px){.m1-layout{grid-template-columns:1fr}}
+
+  .plan-box{background:#fff;border:1px solid var(--line);border-radius:12px;overflow:hidden;position:sticky;top:66px}
+  @media(max-width:900px){.plan-box{position:static}}
+  .plan-head{padding:10px 14px;border-bottom:1px solid var(--line);background:var(--maif-blue-l);display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:6px}
+  .plan-head .t{font-weight:800;color:var(--maif-blue);font-size:14px}
+  .plan-head .d{font-size:12px;color:var(--muted)}
+  .plan-legend{display:flex;flex-wrap:wrap;gap:9px;padding:8px 14px;border-bottom:1px solid var(--line);background:#fafcff}
+  .plan-legend span{display:inline-flex;align-items:center;gap:5px;font-size:11px;color:var(--muted)}
+  .plan-legend i{width:13px;height:13px;border-radius:3px;display:inline-block}
+  .plan-scroll{overflow-x:auto}
+  table.plan{border-collapse:collapse;width:100%;min-width:560px;font-size:11.5px}
+  table.plan th,table.plan td{border:1px solid #e3e8f0;padding:5px 6px;text-align:center;vertical-align:top}
+  table.plan thead th{background:var(--maif-blue);color:#fff;font-weight:700;font-size:11px;position:sticky;top:0}
+  table.plan thead th.today{background:var(--maif-orange)}
+  table.plan td.name{text-align:left;font-weight:700;color:var(--maif-blue);background:#fafcff;white-space:nowrap}
+  table.plan td.name small{display:block;font-weight:400;color:var(--muted);font-size:10px}
+  .cell{border-radius:5px;padding:4px 5px;margin:2px 0;font-size:10.5px;line-height:1.3}
+  .c-rdv{background:#e7eefb;border-left:2px solid #3b6fb6}
+  .c-free{background:#eaf7ee;border:1.5px dashed #9ed4b1;color:#27632f}
+  .c-tel{background:#e9f6fb;border-left:2px solid #4bb3d4}
+  .c-form{background:#fdeede;border-left:2px solid #e6a44b}
+  .c-tt{background:#eafaf3;border-left:2px solid #6fcaa0}
+  .c-reu{background:#fdeaef;border-left:2px solid #e277a0}
+  .cell.added{background:var(--maif-orange)!important;color:#fff;border-left:3px solid var(--maif-orange-d);animation:pulse .4s ease}
+  @keyframes pulse{0%{transform:scale(1.05)}100%{transform:scale(1)}}
+
+  .sit-stack{display:flex;flex-direction:column}
+  .sit-head{background:#fff;border:1px solid var(--line);border-radius:12px;padding:12px 14px;margin-bottom:10px}
+  .sit-head h3{margin:0;color:var(--maif-blue);font-size:15px}
+  .sit-head p{margin:4px 0 0;font-size:12px;color:var(--muted)}
+  .sit-nav{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:10px}
+  .sit-tab{border:1.5px solid var(--line);border-radius:20px;padding:4px 12px;font-size:12px;cursor:pointer;background:#fff;color:var(--muted);transition:.15s;font-weight:600}
+  .sit-tab:hover{border-color:var(--maif-orange);color:var(--maif-orange)}
+  .sit-tab.active{background:var(--maif-blue);color:#fff;border-color:var(--maif-blue)}
+  .sit-tab.done{background:var(--green);color:#fff;border-color:var(--green)}
+
+  .sit-card{border:1px solid var(--line);border-radius:12px;background:#fff;overflow:hidden;display:none}
+  .sit-card.visible{display:block;animation:fade .25s ease}
+  .sit-card .ch{padding:10px 14px;border-bottom:1px solid var(--line);display:flex;align-items:center;gap:9px}
+  .sit-card .ch .si{width:26px;height:26px;border-radius:7px;display:flex;align-items:center;justify-content:center;font-size:14px;flex:0 0 auto}
+  .sit-card .ch .ct{font-weight:700;font-size:13.5px;color:var(--maif-blue)}
+  .sit-card .ch .cb{margin-left:auto;font-size:10.5px;padding:3px 9px;border-radius:10px;font-weight:600}
+  .sit-card .cbody{padding:12px 14px;font-size:13px;line-height:1.6}
+  .sit-card .cbody .quote{font-style:italic;color:var(--muted);border-left:3px solid var(--line);padding-left:10px;margin:9px 0}
+  .sit-card .cbody .tag{display:inline-flex;align-items:center;gap:4px;background:var(--maif-blue-l);color:var(--maif-blue);border-radius:5px;padding:2px 8px;font-size:11px;margin:3px 3px 0 0;font-weight:600}
+
+  .q-block{padding:10px 14px;border-top:1px solid var(--line)}
+  .q-block .q{font-weight:700;color:var(--maif-blue);font-size:13px;margin-bottom:7px}
+  .opt{border:1px solid var(--line);border-radius:8px;padding:9px 11px;cursor:pointer;font-size:12.5px;background:#fff;transition:.12s;display:flex;gap:8px;align-items:flex-start;margin-bottom:7px}
+  .opt:hover{border-color:var(--maif-orange);background:#fffaf3}
+  .opt .mk{width:16px;height:16px;border:2px solid var(--line);border-radius:50%;flex:0 0 auto;margin-top:1px}
+  .opt.sel{border-color:var(--maif-blue);background:var(--maif-blue-l)}.opt.sel .mk{border-color:var(--maif-blue);background:var(--maif-blue)}
+  .opt.correct{border-color:var(--green);background:var(--green-bg)}.opt.correct .mk{border-color:var(--green);background:var(--green)}
+  .opt.wrong{border-color:var(--maif-red);background:var(--red-bg)}.opt.wrong .mk{border-color:var(--maif-red);background:var(--maif-red)}
+  .feedback{display:none;margin:8px 14px;padding:9px 12px;border-radius:8px;font-size:12.5px}
+  .feedback.show{display:block}
+  .feedback.good{background:var(--green-bg);color:#13643a;border-left:3px solid var(--green)}
+  .feedback.bad{background:var(--amber-bg);color:#8a4d00;border-left:3px solid var(--maif-orange)}
+  .corrige-box{display:none;margin:0 14px 12px;background:#f6edfa;border-left:3px solid #9b59b6;border-radius:8px;padding:9px 12px;font-size:12.5px;color:#4a148c;line-height:1.6}
+  .corrige-box.show{display:block}
+  .sit-actions{padding:10px 14px;border-top:1px solid var(--line);display:flex;gap:8px;flex-wrap:wrap}
+  .sit-actions .btn{flex:1;padding:9px;font-size:12.5px;min-width:120px}
+
+  .journal{border:1px solid var(--line);border-radius:12px;background:#fff;overflow:hidden;margin-top:12px}
+  .journal-head{padding:9px 14px;font-size:12.5px;font-weight:700;color:var(--maif-blue);border-bottom:1px solid var(--line);background:var(--maif-blue-l)}
+  .journal-body{padding:6px 12px;max-height:200px;overflow-y:auto}
+  .j-entry{font-size:11px;color:var(--muted);padding:5px 0;border-bottom:1px solid #f0f0f0;display:flex;gap:8px}
+  .j-entry:last-child{border-bottom:none}
+  .j-time{font-weight:700;color:var(--maif-blue);flex:0 0 auto}
+  .j-ok{color:#2e7d32}.j-nok{color:#c45500}
+
+  /* ---- Documents ---- */
+  .doc{border:1px solid var(--line);border-radius:12px;overflow:hidden;background:#fff}
+  .doc .dh{background:var(--maif-blue);color:#fff;padding:8px 12px;font-weight:700;font-size:13px;display:flex;justify-content:space-between;align-items:center}
+  .doc .dh .spec{background:rgba(255,255,255,.18);border-radius:4px;font-size:10px;padding:2px 7px;letter-spacing:.5px}
+  .doc .db{padding:12px 14px}
+  .kv{display:grid;grid-template-columns:auto 1fr;gap:4px 14px;font-size:13px}
+  .kv dt{color:var(--muted)}.kv dd{margin:0;font-weight:600;color:var(--ink)}
+  .doc-table{border-collapse:collapse;width:100%;font-size:12.5px;margin-top:6px}
+  .doc-table th,.doc-table td{border:1px solid var(--line);padding:6px 8px;text-align:center}
+  .doc-table th{background:var(--maif-blue-l);color:var(--maif-blue)}
+  .mrz{font-family:"Courier New",monospace;font-size:11px;background:#f3f5f9;padding:8px;border-radius:6px;margin-top:8px;letter-spacing:.5px;word-break:break-all}
+
+  .ech-table{border-collapse:collapse;width:100%;font-size:12.5px}
+  .ech-table th,.ech-table td{border:1px solid var(--line);padding:6px 8px;text-align:center}
+  .ech-table th{background:var(--maif-blue);color:#fff}
+  .ech-table tr.total td{font-weight:800;background:var(--maif-blue-l)}
+
+  .calc-line{display:grid;grid-template-columns:1fr auto auto;gap:10px;align-items:center;padding:8px 0;border-bottom:1px dashed var(--line)}
+  .calc-line .lab{font-size:13.5px}
+  .calc-line input{width:120px;text-align:right;border:1px solid var(--line);border-radius:8px;padding:7px 9px;font-size:14px}
+  .calc-line input.ok{border-color:var(--green);background:var(--green-bg)}
+  .calc-line input.ko{border-color:var(--maif-red);background:var(--red-bg)}
+  .calc-line .unit{color:var(--muted);font-size:13px}
+  .calc-line .res{font-size:12px;color:var(--green);min-width:90px;text-align:right;display:none}
+  .calc-line.reveal .res{display:block}
+  .formula{background:var(--maif-blue);color:#fff;border-radius:12px;padding:14px;text-align:center;font-weight:700;margin-top:14px}
+  .formula small{display:block;color:#bcccea;font-weight:400;font-size:12px;margin-bottom:4px}
+
+  .check-list{list-style:none;padding:0;margin:10px 0}
+  .check-list li{display:flex;gap:9px;align-items:flex-start;padding:6px 0;font-size:14px;cursor:pointer}
+  .check-list li .box{width:18px;height:18px;border:2px solid var(--line);border-radius:5px;flex:0 0 auto;margin-top:1px;display:flex;align-items:center;justify-content:center;font-size:12px;color:#fff;transition:.12s}
+  .check-list li.checked .box{background:var(--green);border-color:var(--green)}
+
+  .model-answer{display:none;margin-top:12px;border:1px dashed var(--maif-orange);background:#fffaf3;border-radius:10px;padding:12px 14px;font-size:13.5px}
+  .model-answer.show{display:block}
+  .model-answer .h{font-weight:800;color:var(--maif-orange);margin-bottom:6px}
+
+  .progress-wrap{background:#fff;border:1px solid var(--line);border-radius:12px;padding:12px 16px;margin-bottom:10px;display:flex;align-items:center;gap:14px}
+  .progress-bar{flex:1;height:10px;background:var(--maif-blue-l);border-radius:999px;overflow:hidden}
+  .progress-bar i{display:block;height:100%;width:0;background:linear-gradient(90deg,var(--maif-orange),var(--maif-red));transition:width .4s}
+  .progress-wrap b{color:var(--maif-blue)}
+
+  /* corrigé général */
+  .corr-toggle{cursor:pointer;user-select:none}
+  .corr-content{display:none;margin-top:10px}
+  .corr-content.show{display:block}
+  .corr-item{border:1px solid var(--line);border-left:4px solid #9b59b6;border-radius:8px;padding:10px 12px;margin:8px 0;font-size:13px;background:#faf6fc}
+  .corr-item b{color:var(--maif-blue)}
+
+  footer{text-align:center;color:var(--muted);font-size:12px;padding:24px;border-top:1px solid var(--line);margin-top:20px}
+  .note{font-size:12px;color:var(--muted);background:var(--maif-blue-l);border-radius:8px;padding:8px 12px;margin-top:10px}
+  .toast{position:fixed;bottom:18px;left:50%;transform:translateX(-50%) translateY(80px);background:var(--maif-blue);color:#fff;padding:12px 20px;border-radius:10px;font-weight:600;box-shadow:0 8px 24px rgba(0,0,0,.2);opacity:0;transition:.3s;z-index:100}
+  .toast.show{transform:translateX(-50%) translateY(0);opacity:1}
+</style>
+</head>
+<body>
+<div class="topbar"></div>
+
+<header class="hero">
+  <div class="badge-ma">
+    <div class="ma">MA</div>
+    <div class="sub">Baccalauréat Métiers de l'Accueil<em>Bien plus qu'un sourire !</em></div>
+  </div>
+  <div class="maif-logo">MAIF</div>
+  <h1 class="title">Scénario interactif</h1>
+  <p class="subtitle">Chargé d'accueil en agence MAIF</p>
+  <p class="question">Comment accueillir, orienter et conseiller efficacement un sociétaire ?</p>
+</header>
+
+<div class="wrap">
+
+  <div class="progress-wrap">
+    <b>Progression</b>
+    <div class="progress-bar"><i id="globalBar"></i></div>
+    <span id="globalPct" style="font-weight:800;color:var(--maif-blue)">0 %</span>
+  </div>
+
+  <div class="tabs">
+    <button class="tab active" data-tab="decouverte"><span class="chk">✓</span><span class="lbl">Préparation</span><span class="nm">Je découvre l'entreprise</span></button>
+    <button class="tab" data-tab="m1"><span class="chk">✓</span><span class="lbl">Mission 1</span><span class="nm">Visites à l'accueil</span></button>
+    <button class="tab" data-tab="m2"><span class="chk">✓</span><span class="lbl">Mission 2</span><span class="nm">Gérer un mécontentement</span></button>
+    <button class="tab" data-tab="m3"><span class="chk">✓</span><span class="lbl">Mission 3</span><span class="nm">Créer un dossier client</span></button>
+  </div>
+
+  <!-- ============ DÉCOUVERTE ============ -->
+  <section class="panel active" id="decouverte">
+    <div class="info-card">
+      <div class="ic">🏠</div>
+      <div>
+        <div class="h">Contexte professionnel</div>
+        Depuis 1934, la MAIF met l'humain au cœur de l'assurance. C'est une <b>société d'assurance mutuelle</b>, sans actionnaires, surnommée <b>l'assureur militant</b>. Elle propose des contrats d'auto, d'habitation, de santé, de prévoyance et d'épargne, ainsi que des solutions pour les associations et les collectivités. Elle se distingue par la <b>qualité de sa relation sociétaire</b> et par des <b>conseillers sans commission</b>.
+      </div>
+    </div>
+
+    <div class="card">
+      <h2>Je découvre mon entreprise</h2>
+      <p style="color:var(--muted);margin-top:0">Complète ta veille à partir du contexte ci-dessus et du site <a href="https://www.maif.fr" target="_blank" style="color:var(--maif-orange)">www.maif.fr ↗</a>. <b>Clique dans une bulle colorée pour répondre</b>, puis valide. La casse et les accents ne comptent pas.</p>
+
+      <div class="discovery">
+        <div class="bubble c1"><div class="blabel"><span class="num">1</span>Forme juridique</div>
+          <input data-key="forme" data-ans="société d'assurance mutuelle|mutuelle|societe d'assurance mutuelle" placeholder="Clique et réponds…"><div class="hint">✓ Société d'assurance mutuelle</div></div>
+        <div class="bubble c2"><div class="blabel"><span class="num">2</span>Année de création</div>
+          <input data-key="annee" data-ans="1934" placeholder="Clique et réponds…"><div class="hint">✓ 1934</div></div>
+        <div class="bubble c3"><div class="blabel"><span class="num">3</span>Secteur d'activité</div>
+          <input data-key="secteur" data-ans="assurance|assurances|assurance mutuelle" placeholder="Clique et réponds…"><div class="hint">✓ Assurance</div></div>
+        <div class="bubble c4"><div class="blabel"><span class="num">4</span>Slogan</div>
+          <input data-key="slogan" data-ans="assureur militant|l'assureur militant|bien plus qu'un sourire" placeholder="Clique et réponds…"><div class="hint">✓ « Assureur militant »</div></div>
+        <div class="bubble c5"><div class="blabel"><span class="num">9</span>Modes de souscription (3)</div>
+          <div class="multi">
+            <input data-key="mode1" data-ans="agence|en agence" placeholder="Mode 1 — ex. en agence">
+            <input data-key="mode2" data-ans="téléphone|telephone|par téléphone" placeholder="Mode 2 — ex. par téléphone">
+            <input data-key="mode3" data-ans="internet|en ligne|site|site web|application" placeholder="Mode 3 — ex. en ligne">
+          </div><div class="hint">✓ En agence · Par téléphone · En ligne</div></div>
+        <div class="bubble c6"><div class="blabel"><span class="num">7</span>2 concurrents directs</div>
+          <div class="multi">
+            <input data-key="c1" data-ans="macif|gmf|maaf|matmut|axa|allianz|groupama" placeholder="Concurrent 1">
+            <input data-key="c2" data-ans="macif|gmf|maaf|matmut|axa|allianz|groupama" placeholder="Concurrent 2">
+          </div><div class="hint">✓ Ex. MACIF, MATMUT, GMF, MAAF, AXA…</div></div>
+        <div class="bubble c1"><div class="blabel"><span class="num">10</span>4 produits commercialisés</div>
+          <div class="multi" style="grid-template-columns:1fr 1fr;display:grid">
+            <input data-key="p1" data-ans="auto|assurance auto|automobile" placeholder="Produit 1">
+            <input data-key="p2" data-ans="habitation|assurance habitation|mrh" placeholder="Produit 2">
+            <input data-key="p3" data-ans="santé|sante|complémentaire santé" placeholder="Produit 3">
+            <input data-key="p4" data-ans="prévoyance|prevoyance|épargne|epargne" placeholder="Produit 4">
+          </div><div class="hint">✓ Auto · Habitation · Santé · Prévoyance / Épargne</div></div>
+        <div class="bubble c3"><div class="blabel"><span class="num">11</span>Une valeur / un engagement</div>
+          <input data-key="valeur" data-ans="solidarité|mutualisme|humain|militant|environnement|relation client|sans commission|engagement|responsable|confiance" placeholder="Clique et réponds…"><div class="hint">✓ Ex. solidarité, mutualisme, relation humaine, engagement responsable…</div></div>
+      </div>
+
+      <div class="btns">
+        <button class="btn btn-primary" onclick="checkDecouverte()">Vérifier mes réponses</button>
+        <button class="btn btn-ghost" onclick="revealDecouverte()">Afficher la correction</button>
+        <span class="score" id="scoreDecouverte"></span>
+      </div>
+      <div class="note">🔒 Activité de formation : utilise uniquement des informations issues de ta veille sur www.maif.fr.</div>
+    </div>
+
+    <div class="info-card mission">
+      <div class="ic">🎬</div>
+      <div>
+        <div class="h">Ressource 1 — Vidéo métier : conseiller MAIF</div>
+        Vous êtes en stage au sein de l'agence MAIF, en tant que <b>chargé d'accueil</b>. Chaque jour, de nombreux sociétaires se présentent à l'agence. Votre tuteur vous demande <b>d'assurer leur accueil</b> et de <b>les orienter vers le bon conseiller</b>, tout en respectant les règles professionnelles et l'image de l'entreprise.
+        <div style="margin-top:8px"><a href="https://www.maif.fr" target="_blank" class="btn btn-primary" style="text-decoration:none;display:inline-block">▶ Ouvrir la vidéo (www.maif.fr ↗)</a></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ============ MISSION 1 (layout juxtaposé) ============ -->
+  <section class="panel" id="m1">
+    <div class="card" style="margin-top:0">
+      <span class="pill">Mission 1</span>
+      <h2>Gestion des visites clients à l'accueil</h2>
+      <p style="color:var(--muted);margin-top:0">Accueil agence MAIF — orientation et prise de rendez-vous</p>
+      <div class="grid2">
+        <div class="info-card mission" style="margin:0">
+          <div class="ic">🎯</div>
+          <div><div class="h">Votre mission</div>
+            <ul style="margin:0"><li>Accueillir et reformuler la demande.</li><li>Identifier le conseiller compétent.</li><li>Vérifier les disponibilités dans le planning.</li><li>Orienter immédiatement ou programmer un RDV.</li></ul></div>
+        </div>
+        <div class="info-card vigil" style="margin:0">
+          <div class="ic">ℹ️</div>
+          <div><div class="h">Point de vigilance</div>Le chargé d'accueil ne répond pas au hasard : il relie le besoin du sociétaire, le domaine du conseiller et la disponibilité réelle dans le planning.</div>
+        </div>
+      </div>
+      <div class="note">👉 Pour chaque situation à droite, lis la demande, repère le bon conseiller dans le planning, puis réponds. Quand ta réponse est correcte, le créneau s'ajoute automatiquement dans le planning (en <b style="color:var(--maif-orange)">orange</b>).</div>
+    </div>
+
+    <div class="m1-layout">
+      <!-- PLANNING -->
+      <div class="plan-box">
+        <div class="plan-head">
+          <span class="t">📅 Planning des conseillers · Agence de Boulogne</span>
+          <span class="d">Semaine 22 – 26 juin 2026 · auj. mer. 24/06</span>
+        </div>
+        <div class="plan-legend">
+          <span><i class="c-rdv" style="background:#e7eefb"></i>RDV client</span>
+          <span><i style="background:#eaf7ee;border:1px dashed #9ed4b1"></i>Créneau libre</span>
+          <span><i style="background:#e9f6fb"></i>Perm. tél.</span>
+          <span><i style="background:#fdeede"></i>Formation</span>
+          <span><i style="background:#eafaf3"></i>Télétravail</span>
+          <span><i style="background:#fdeaef"></i>Réunion</span>
+          <span><i style="background:#f07d00"></i>Ajouté par vous</span>
+        </div>
+        <div class="plan-scroll">
+          <table class="plan" id="planning-table"></table>
+        </div>
+        <div style="padding:8px 14px;font-size:11px;color:var(--muted);border-top:1px solid var(--line)">Chaque créneau = matin (8h30-12h) ou après-midi (14h-18h).</div>
+      </div>
+
+      <!-- SITUATIONS -->
+      <div class="sit-stack">
+        <div class="sit-head">
+          <h3>🔔 Situations à gérer</h3>
+          <p>Traitez les 4 visites en vous aidant du planning. Le bon traitement met à jour le planning.</p>
+        </div>
+        <div class="sit-nav" id="sit-nav"></div>
+        <div id="situations-container"></div>
+
+        <div class="journal">
+          <div class="journal-head">📋 Journal de l'accueil</div>
+          <div class="journal-body" id="journal-body">
+            <div class="j-entry"><span class="j-time">08:30</span><span>Prise de poste — planning vérifié.</span></div>
+          </div>
+        </div>
+
+        <div class="btns" style="margin-top:12px">
+          <button class="btn btn-primary" onclick="finishM1()" style="flex:1">Terminer la Mission 1</button>
+          <span class="score" id="scoreM1"></span>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ============ MISSION 2 ============ -->
+  <section class="panel" id="m2">
+    <div class="card" style="margin-top:0">
+      <span class="pill">Mission 2</span>
+      <h2>Gérer un mécontentement</h2>
+      <p style="color:var(--muted);margin-top:0">Échéancier d'assurance auto — explication client</p>
+      <div class="info-card"><div class="ic">🏠</div>
+        <div><div class="h">Contexte professionnel</div>Un sociétaire se présente à l'accueil, visiblement contrarié. Il explique avoir souscrit par téléphone une assurance auto et constate, à la réception de son échéancier, des mensualités <b>supérieures</b> au montant annoncé.</div></div>
+      <div class="info-card vigil"><div class="ic">ℹ️</div>
+        <div><div class="h">Point de vigilance</div>Les données sont simplifiées. L'objectif est d'apprendre à expliquer qu'un mois commencé en cours de route peut être lissé sur les prélèvements restants, puis augmenté de frais de mensualisation.</div></div>
+    </div>
+
+    <div class="card">
+      <h3>Consigne</h3>
+      <p style="margin-top:0">Une grande partie des mécontentements découlent d'incompréhensions sur la cotisation. Analysez les <b>ressources 3 et 4</b> pour apporter votre réponse et apaiser le sociétaire.</p>
+      <div class="grid2" style="margin-top:10px">
+        <div class="doc">
+          <div class="dh">Ressource 3 — Conditions de souscription <span class="spec">SPÉCIMEN</span></div>
+          <div class="db">
+            <div style="font-size:11px;color:var(--muted);margin-bottom:6px">Réf. CS-AUTO-2026-04853</div>
+            <dl class="kv">
+              <dt>Sociétaire</dt><dd>Mme Sophie Martin</dd>
+              <dt>Contrat n°</dt><dd>AUTO-2026-04853</dd>
+              <dt>Produit</dt><dd>Assurance auto — Essentiel</dd>
+              <dt>Souscription</dt><dd>Par téléphone</dd>
+              <dt>Date de souscription</dt><dd><b>05/06/2026</b></dd>
+              <dt>Échéance principale</dt><dd>31/12/2026</dd>
+              <dt>Véhicule</dt><dd>Peugeot 208</dd>
+            </dl>
+            <table class="doc-table" style="margin-top:10px">
+              <tr><th>Cotisation modalité</th><th>Montant</th></tr>
+              <tr><td>Cotisation annuelle de référence (12 mois)</td><td>324,00 €</td></tr>
+              <tr><td>Cotisation due 05/06 → 31/12/2026</td><td>162,00 €</td></tr>
+              <tr><td>Estimation mensuelle annoncée</td><td><b>25,00 €</b></td></tr>
+              <tr><td>Frais de mensualisation</td><td>2 % / prélèvement</td></tr>
+            </table>
+            <div class="note">Principe de lissage : la cotisation due est répartie sur les échéances restantes jusqu'au 31/12/2026. Le montant prélevé peut donc être supérieur au montant indicatif annoncé.</div>
+          </div>
+        </div>
+        <div class="doc">
+          <div class="dh">Ressource 4 — Échéancier de cotisation <span class="spec">SPÉCIMEN</span></div>
+          <div class="db">
+            <table class="ech-table">
+              <tr><th>Échéance</th><th>Cotisation lissée</th><th>Frais 2 %</th><th>Total</th></tr>
+              <tr><td>05/06/2026</td><td>0,00 €</td><td>0,00 €</td><td>0,00 €</td></tr>
+              <tr><td>05/07/2026</td><td>27,00 €</td><td>0,54 €</td><td>27,54 €</td></tr>
+              <tr><td>05/08/2026</td><td>27,00 €</td><td>0,54 €</td><td>27,54 €</td></tr>
+              <tr><td>05/09/2026</td><td>27,00 €</td><td>0,54 €</td><td>27,54 €</td></tr>
+              <tr><td>05/10/2026</td><td>27,00 €</td><td>0,54 €</td><td>27,54 €</td></tr>
+              <tr><td>05/11/2026</td><td>27,00 €</td><td>0,54 €</td><td>27,54 €</td></tr>
+              <tr><td>05/12/2026</td><td>27,00 €</td><td>0,54 €</td><td>27,54 €</td></tr>
+              <tr class="total"><td>Total</td><td>162,00 €</td><td>3,24 €</td><td>165,24 €</td></tr>
+            </table>
+            <div class="note">Le mois de juin n'a pas fait l'objet d'un prélèvement isolé : il est réparti sur juillet→décembre. Des frais de 2 % s'appliquent à chaque prélèvement.</div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div class="card">
+      <h3>A. Comprendre la réclamation</h3>
+      <p style="margin-top:0;font-size:14px">Reformulez le problème de la cliente en une phrase professionnelle, puis comparez au modèle.</p>
+      <textarea data-key="reformulation" rows="3" placeholder="Votre reformulation…" style="width:100%;border:1px solid var(--line);border-radius:9px;padding:10px;font-family:inherit;font-size:14px"></textarea>
+      <div class="btns"><button class="btn btn-ghost" onclick="toggleModel('model-reform')">Afficher un modèle</button></div>
+      <div class="model-answer" id="model-reform">
+        <div class="h">Modèle de reformulation</div>
+        « Si je comprends bien, vous avez souscrit par téléphone le 5 juin pour environ 25 € par mois, et vous constatez sur votre échéancier des prélèvements de 27,54 €. Vous souhaitez comprendre cet écart : c'est bien cela ? »
+      </div>
+    </div>
+
+    <div class="card">
+      <h3>B. Calculer l'échéancier expliqué au client</h3>
+      <p style="margin-top:0;font-size:13.5px;color:var(--muted)">Convention : le mois de juin est ramené à 30 jours et le jour de souscription est compté. Saisissez vos résultats puis cliquez sur <b>Vérifier</b>.</p>
+      <div id="m2-calc">
+        <div class="calc-line" data-ans="21.67" data-tol="0.5"><span class="lab">1) Cotisation de juin au prorata : 25,00 € × 26 / 30 =</span><span><input type="text" inputmode="decimal"><span class="unit"> €</span></span><span class="res">≈ 21,67 €</span></div>
+        <div class="calc-line" data-ans="150" data-tol="0.01"><span class="lab">2) Cotisations de juillet à décembre : 6 × 25,00 € =</span><span><input type="text" inputmode="decimal"><span class="unit"> €</span></span><span class="res">= 150,00 €</span></div>
+        <div class="calc-line" data-ans="171.67" data-tol="0.5"><span class="lab">3) Cotisation totale hors frais : juin prorata + (juillet→déc.) =</span><span><input type="text" inputmode="decimal"><span class="unit"> €</span></span><span class="res">≈ 171,67 €</span></div>
+        <div class="calc-line" data-ans="3.43" data-tol="0.1"><span class="lab">4) Frais de mensualisation : total hors frais × 2 % =</span><span><input type="text" inputmode="decimal"><span class="unit"> €</span></span><span class="res">≈ 3,43 €</span></div>
+        <div class="calc-line" data-ans="175.1" data-tol="0.6"><span class="lab">5) Total à répartir : total hors frais + frais =</span><span><input type="text" inputmode="decimal"><span class="unit"> €</span></span><span class="res">≈ 175,10 €</span></div>
+        <div class="calc-line" data-ans="29.18" data-tol="0.2"><span class="lab">6) Mensualité lissée : total à répartir / 6 prélèvements =</span><span><input type="text" inputmode="decimal"><span class="unit"> €</span></span><span class="res">≈ 29,18 €</span></div>
+        <div class="calc-line" data-ans="4.18" data-tol="0.2"><span class="lab">7) Écart apparent : mensualité lissée − 25,00 € =</span><span><input type="text" inputmode="decimal"><span class="unit"> €</span></span><span class="res">≈ 4,18 €</span></div>
+      </div>
+      <div class="formula"><small>FORMULE POUR LISSER</small>[(mois de juin au prorata + mois complets restants) × 1,02] / nombre de prélèvements restants</div>
+      <div class="btns">
+        <button class="btn btn-primary" onclick="checkM2Calc()">Vérifier mes calculs</button>
+        <button class="btn btn-ghost" onclick="revealM2Calc()">Afficher la correction</button>
+        <span class="score" id="scoreM2"></span>
+      </div>
+      <div class="note">💡 L'écart vient du <b>lissage du mois de juin</b> (non prélevé seul) et des <b>frais de mensualisation</b>, jamais d'une hausse de la cotisation de référence.</div>
+    </div>
+
+    <div class="card">
+      <h3>C. Rédiger une réponse orale professionnelle</h3>
+      <p style="margin-top:0;font-size:14px">Cochez les éléments présents dans votre réponse, rédigez-la, puis comparez au modèle.</p>
+      <ul class="check-list" id="m2-checklist">
+        <li><span class="box">✓</span> Une phrase d'écoute et d'apaisement</li>
+        <li><span class="box">✓</span> Une reformulation de la demande</li>
+        <li><span class="box">✓</span> L'explication du mois de juin non isolé</li>
+        <li><span class="box">✓</span> L'explication du lissage sur les mois restants</li>
+        <li><span class="box">✓</span> La distinction cotisation hors frais / frais de mensualisation</li>
+        <li><span class="box">✓</span> Une proposition de vérification ou de solution</li>
+      </ul>
+      <textarea data-key="reponse-orale" rows="6" placeholder="Votre réponse orale au sociétaire…" style="width:100%;border:1px solid var(--line);border-radius:9px;padding:10px;font-family:inherit;font-size:14px"></textarea>
+      <div class="btns"><button class="btn btn-ghost" onclick="toggleModel('model-orale')">Afficher un modèle de réponse</button></div>
+      <div class="model-answer" id="model-orale">
+        <div class="h">Modèle de réponse orale</div>
+        « Je comprends votre étonnement, et je vous remercie d'être venu nous voir. Si je résume : vous attendiez environ 25 € par mois et vous voyez 27,54 € sur votre échéancier. En fait, votre contrat a démarré le 5 juin : le mois de juin n'est pas prélevé seul, il est <b>réparti sur les six prélèvements restants</b> de juillet à décembre. À cela s'ajoutent de petits <b>frais de mensualisation de 2 %</b> sur chaque échéance. Votre cotisation annuelle de référence, elle, n'a pas changé. Je peux reprendre le détail ligne par ligne avec vous et vous remettre une copie de l'échéancier. »
+      </div>
+    </div>
+  </section>
+
+  <!-- ============ MISSION 3 ============ -->
+  <section class="panel" id="m3">
+    <div class="card" style="margin-top:0">
+      <span class="pill">Mission 3</span>
+      <h2>Créer un dossier client</h2>
+      <p style="color:var(--muted);margin-top:0">Accueil d'un prospect — assurance d'un nouveau véhicule</p>
+      <div class="info-card"><div class="ic">🏠</div>
+        <div><div class="h">Contexte professionnel</div>Un client prospect se présente pour assurer son nouveau véhicule. Le collaborateur qui doit le recevoir a du retard. Il vous demande de faire gagner du temps en ouvrant le dossier client à l'accueil, avant que le conseiller ne finalise la souscription.</div></div>
+      <div class="info-card vigil"><div class="ic">ℹ️</div>
+        <div><div class="h">Point de vigilance</div>Le chargé d'accueil ne remplace pas le conseiller : il recueille les informations essentielles, ouvre le dossier et informe le prospect que la souscription sera poursuivie et validée avec le conseiller.</div></div>
+    </div>
+
+    <div class="card">
+      <h3>Ressource — Documents de pré-saisie prospect</h3>
+      <p style="color:var(--muted);margin-top:0;font-size:13px">À partir des documents ci-dessous, pré-saisissez la fiche sans erreur de saisie.</p>
+      <div class="grid2">
+        <div class="doc">
+          <div class="dh">Carte nationale d'identité <span class="spec">SPÉCIMEN</span></div>
+          <div class="db">
+            <dl class="kv">
+              <dt>Nom</dt><dd>BERNARD</dd><dt>Prénom(s)</dt><dd>Camille</dd>
+              <dt>Sexe / Nationalité</dt><dd>F · Française</dd><dt>Né(e) le</dt><dd>14.03.1989</dd>
+              <dt>À</dt><dd>BOULOGNE-BILLANCOURT (92)</dd><dt>N°</dt><dd>12FR34567 (fictif)</dd>
+            </dl>
+            <div class="mrz">IDFRABERNARD&lt;&lt;CAMILLE&lt;&lt;&lt;&lt;&lt;&lt;&lt;&lt;&lt;&lt;&lt;&lt;<br>12FR345678903149F&lt;&lt;&lt;&lt;&lt;&lt;&lt;&lt;&lt;&lt;06</div>
+          </div>
+        </div>
+        <div class="doc">
+          <div class="dh">Relevé d'identité bancaire <span class="spec">SPÉCIMEN</span></div>
+          <div class="db">
+            <dl class="kv"><dt>Titulaire</dt><dd>Mme Camille BERNARD</dd><dt>Adresse</dt><dd>27 rue des Tilleuls, 92100 Boulogne-Billancourt</dd></dl>
+            <table class="doc-table"><tr><th>Banque</th><th>Guichet</th><th>N° compte</th><th>Clé</th></tr><tr><td>30004</td><td>00005</td><td>00000000000</td><td>12</td></tr></table>
+            <dl class="kv" style="margin-top:8px"><dt>IBAN</dt><dd>FR76 3000 4000 0500 0000 0000 123</dd><dt>BIC</dt><dd>EXEMPLEFRPP</dd><dt>Domiciliation</dt><dd>Banque de l'Exemple — Boulogne</dd></dl>
+          </div>
+        </div>
+      </div>
+      <div class="doc" style="margin-top:12px">
+        <div class="dh">Fiche de renseignements — complétée à l'accueil <span class="spec">À REPORTER</span></div>
+        <div class="db"><dl class="kv"><dt>Téléphone</dt><dd>06 12 34 56 78</dd><dt>E-mail</dt><dd>camille.bernard@exemple.fr</dd><dt>Enfants à charge</dt><dd>Léa BERNARD (02/09/2016) · Hugo BERNARD (21/06/2019)</dd></dl></div>
+      </div>
+    </div>
+
+    <div class="card">
+      <h3>Annexe E — Création d'une fiche prospect</h3>
+      <p style="color:var(--muted);margin-top:0;font-size:13px">🚗 Prospects › Nouveau › Assurance auto — reportez fidèlement les informations.</p>
+      <h4 style="margin-bottom:6px">Identité</h4>
+      <div class="grid2">
+        <div class="field"><label>Civilité</label><select data-key="civilite" data-ans="madame"><option value="">—</option><option>Madame</option><option>Monsieur</option></select><div class="hint">✓ Madame</div></div>
+        <div class="field"><label>Nom</label><input data-key="nom" data-ans="bernard"><div class="hint">✓ BERNARD</div></div>
+        <div class="field"><label>Prénom</label><input data-key="prenom" data-ans="camille"><div class="hint">✓ Camille</div></div>
+        <div class="field"><label>Date de naissance</label><input data-key="ddn" data-ans="14/03/1989|14.03.1989|14031989" placeholder="JJ/MM/AAAA"><div class="hint">✓ 14/03/1989</div></div>
+        <div class="field"><label>Lieu de naissance</label><input data-key="lieu" data-ans="boulogne-billancourt|boulogne billancourt|boulogne-billancourt (92)"><div class="hint">✓ Boulogne-Billancourt</div></div>
+      </div>
+      <h4 style="margin:14px 0 6px">Coordonnées</h4>
+      <div class="grid2">
+        <div class="field" style="grid-column:1/-1"><label>Adresse (n° et rue)</label><input data-key="adresse" data-ans="27 rue des tilleuls"><div class="hint">✓ 27 rue des Tilleuls</div></div>
+        <div class="field"><label>Code postal</label><input data-key="cp" data-ans="92100"><div class="hint">✓ 92100</div></div>
+        <div class="field"><label>Ville</label><input data-key="ville" data-ans="boulogne-billancourt|boulogne billancourt"><div class="hint">✓ Boulogne-Billancourt</div></div>
+        <div class="field"><label>Téléphone</label><input data-key="tel" data-ans="0612345678|06 12 34 56 78"><div class="hint">✓ 06 12 34 56 78</div></div>
+        <div class="field"><label>E-mail</label><input data-key="email" data-ans="camille.bernard@exemple.fr"><div class="hint">✓ camille.bernard@exemple.fr</div></div>
+      </div>
+      <h4 style="margin:14px 0 6px">Foyer — enfants à charge</h4>
+      <div class="grid2">
+        <div class="field"><label>Enfant 1 — prénom</label><input data-key="e1" data-ans="léa|lea"><div class="hint">✓ Léa</div></div>
+        <div class="field"><label>Enfant 1 — date de naissance</label><input data-key="e1d" data-ans="02/09/2016|02.09.2016|02092016" placeholder="JJ/MM/AAAA"><div class="hint">✓ 02/09/2016</div></div>
+        <div class="field"><label>Enfant 2 — prénom</label><input data-key="e2" data-ans="hugo"><div class="hint">✓ Hugo</div></div>
+        <div class="field"><label>Enfant 2 — date de naissance</label><input data-key="e2d" data-ans="21/06/2019|21.06.2019|21062019" placeholder="JJ/MM/AAAA"><div class="hint">✓ 21/06/2019</div></div>
+      </div>
+      <h4 style="margin:14px 0 6px">Coordonnées bancaires</h4>
+      <div class="grid2">
+        <div class="field"><label>Titulaire du compte</label><input data-key="titulaire" data-ans="camille bernard|mme camille bernard|bernard camille"><div class="hint">✓ Camille BERNARD</div></div>
+        <div class="field"><label>Code banque</label><input data-key="cb" data-ans="30004"><div class="hint">✓ 30004</div></div>
+        <div class="field"><label>Code guichet</label><input data-key="cg" data-ans="00005"><div class="hint">✓ 00005</div></div>
+        <div class="field"><label>N° de compte</label><input data-key="ncpt" data-ans="00000000000"><div class="hint">✓ 00000000000</div></div>
+        <div class="field"><label>Clé RIB</label><input data-key="cle" data-ans="12"><div class="hint">✓ 12</div></div>
+        <div class="field"><label>IBAN</label><input data-key="iban" data-ans="fr76 3000 4000 0500 0000 0000 123|fr7630004000050000000000123"><div class="hint">✓ FR76 3000 4000 0500 0000 0000 123</div></div>
+        <div class="field"><label>BIC</label><input data-key="bic" data-ans="exemplefrpp"><div class="hint">✓ EXEMPLEFRPP</div></div>
+        <div class="field"><label>Domiciliation</label><input data-key="domic" data-ans="banque de l'exemple|banque de l'exemple — boulogne|banque de l'exemple boulogne"><div class="hint">✓ Banque de l'Exemple — Boulogne</div></div>
+      </div>
+      <div class="note">🔒 Données sensibles — saisie chiffrée. En formation, n'utiliser que des coordonnées fictives (RGPD).</div>
+      <div class="btns">
+        <button class="btn btn-primary" onclick="checkM3()">Vérifier ma saisie</button>
+        <button class="btn btn-ghost" onclick="revealM3()">Afficher la correction</button>
+        <button class="btn btn-ghost" onclick="resetM3()">Réinitialiser</button>
+        <span class="score" id="scoreM3"></span>
+      </div>
+    </div>
+
+    <div class="card">
+      <h3>Pour finir — la passation au conseiller</h3>
+      <p style="margin-top:0;font-size:14px">Que dites-vous à la prospecte avant de la confier au conseiller ? Cochez les bonnes pratiques.</p>
+      <ul class="check-list" id="m3-checklist">
+        <li><span class="box">✓</span> J'informe que j'ai ouvert son dossier de premier niveau</li>
+        <li><span class="box">✓</span> Je précise que le conseiller validera et finalisera la souscription</li>
+        <li><span class="box">✓</span> Je vérifie qu'elle a bien fourni pièce d'identité et RIB</li>
+        <li><span class="box">✓</span> Je la remercie et lui indique le temps d'attente estimé</li>
+      </ul>
+    </div>
+  </section>
+
+  <!-- ============ CORRIGÉ GÉNÉRAL ============ -->
+  <div class="card" style="border:2px solid #9b59b6;background:#faf6fc">
+    <h2 class="corr-toggle" style="color:#7d3c98;margin:0" onclick="document.getElementById('corrContent').classList.toggle('show')">📒 Corrigé complet du scénario <span style="font-size:13px;font-weight:600;color:#9b59b6">(cliquer pour afficher / masquer)</span></h2>
+    <div class="corr-content" id="corrContent">
+      <p style="font-size:13px;color:var(--muted)">Réservé à l'enseignant ou pour l'auto-correction après avoir cherché. Vous pouvez aussi utiliser le bouton « Afficher la correction » de chaque exercice.</p>
+
+      <h3 style="color:#7d3c98">Préparation — Je découvre l'entreprise</h3>
+      <div class="corr-item">
+        <b>1.</b> Société d'assurance mutuelle · <b>2.</b> 1934 · <b>3.</b> Assurance · <b>4.</b> « Assureur militant » / « Bien plus qu'un sourire »<br>
+        <b>9.</b> En agence · par téléphone · en ligne (internet)<br>
+        <b>10.</b> Auto · Habitation · Santé · Prévoyance / Épargne<br>
+        <b>7.</b> Concurrents directs : MACIF, MATMUT, GMF, MAAF, AXA, Groupama…<br>
+        <b>11.</b> Valeurs : solidarité, mutualisme, relation humaine, conseillers sans commission, engagement responsable.
+      </div>
+
+      <h3 style="color:#7d3c98">Mission 1 — Gestion des visites</h3>
+      <div class="corr-item">
+        <b>Situation 1 — Mme Roy (mer. 9h30).</b> Conseiller : <b>Claire Fontaine</b> (Santé/Prévoyance). Action : <b>déplacer</b> le RDV de 16h. Créneau : une disponibilité de Claire Fontaine (ex. <b>vendredi 26/06</b>). Réponse d'accueil : rassurer, reformuler le besoin de report, proposer le nouveau créneau.
+      </div>
+      <div class="corr-item">
+        <b>Situation 2 — M. El Mansouri (mer. 15h30).</b> Conseiller : <b>Mehdi Aubert</b> (Habitation). Action : <b>déclaration de sinistre dégât des eaux</b>. Créneau : Mehdi Aubert est <b>disponible 15h-18h aujourd'hui</b> → orientation immédiate. Réponse : écouter, rassurer, indiquer les pièces à fournir.
+      </div>
+      <div class="corr-item">
+        <b>Situation 3 — Mme Lopez (ven. 10h15).</b> Conseiller : <b>Yann Morel</b> (Épargne/Pro). Action : <b>expliquer que le dépôt d'espèces ne se fait pas à l'accueil</b> et programmer un RDV conseil. Créneau : disponibilité de Yann Morel (vendredi). Réponse : posture d'accueil, ne pas encaisser à l'accueil, orienter.
+      </div>
+      <div class="corr-item">
+        <b>Situation 4 — M. Petit (jeu. 15h).</b> Demande <b>simple</b> traitable à l'accueil : <b>édition d'une attestation d'assurance habitation</b> (domaine de Mehdi Aubert). Créneau : <b>traitement immédiat sans RDV</b>. Réponse : fournir l'attestation rapidement.
+      </div>
+
+      <h3 style="color:#7d3c98">Mission 2 — Calcul de l'échéancier</h3>
+      <div class="corr-item">
+        1) 25 × 26/30 = <b>21,67 €</b> · 2) 6 × 25 = <b>150 €</b> · 3) <b>171,67 €</b> · 4) ×2 % = <b>3,43 €</b> · 5) <b>175,10 €</b> · 6) /6 = <b>29,18 €</b> · 7) écart ≈ <b>4,18 €</b>.<br>
+        <i>Message client :</i> l'écart vient du lissage du mois de juin (non prélevé seul) + des frais de mensualisation de 2 %, sans hausse de la cotisation de référence (324 €/an).
+      </div>
+
+      <h3 style="color:#7d3c98">Mission 3 — Fiche prospect</h3>
+      <div class="corr-item">
+        Madame · BERNARD · Camille · 14/03/1989 · Boulogne-Billancourt · 27 rue des Tilleuls · 92100 · 06 12 34 56 78 · camille.bernard@exemple.fr · Léa (02/09/2016) · Hugo (21/06/2019).<br>
+        Banque 30004 · guichet 00005 · compte 00000000000 · clé 12 · IBAN FR76 3000 4000 0500 0000 0000 123 · BIC EXEMPLEFRPP · Banque de l'Exemple — Boulogne.
+      </div>
+    </div>
+  </div>
+
+  <!-- BILAN -->
+  <div class="card" style="text-align:center;background:var(--maif-blue);color:#fff;border:none">
+    <h2 style="color:#fff">🎓 Bilan du scénario</h2>
+    <p style="color:#cdd8ec;margin-top:0">Termine les missions pour débloquer ton bilan.</p>
+    <div id="bilan" style="font-size:15px"></div>
+    <button class="btn btn-primary" style="margin-top:8px" onclick="showBilan()">Afficher mon bilan</button>
+  </div>
+
+</div>
+
+<div class="toast" id="toast"></div>
+
+<footer>Support pédagogique interactif — Mallette BTS Banque-Assurance · Baccalauréat Métiers de l'Accueil · « Bien plus qu'un sourire ! »</footer>
+
+<script>
+/* ---------- Utilitaires ---------- */
+function norm(s){return (s||'').toString().trim().toLowerCase()
+  .normalize('NFD').replace(/[\u0300-\u036f]/g,'')
+  .replace(/\s+/g,' ').replace(/[.,;]/g,'').replace(/€/g,'').trim();}
+function matchAns(val,ansList){
+  const v=norm(val);if(!v)return false;
+  return ansList.split('|').some(a=>{a=norm(a);return v===a||v.includes(a)||(a.includes(v)&&v.length>=Math.max(2,a.length-1));});
+}
+function toast(msg){const t=document.getElementById('toast');t.textContent=msg;t.classList.add('show');clearTimeout(t._t);t._t=setTimeout(()=>t.classList.remove('show'),2600);}
+
+const progress={decouverte:0,m1:0,m2:0,m3:0};
+function updateGlobal(){
+  const vals=Object.values(progress);
+  const pct=Math.round(vals.reduce((a,b)=>a+b,0)/vals.length);
+  document.getElementById('globalBar').style.width=pct+'%';
+  document.getElementById('globalPct').textContent=pct+' %';
+  document.querySelector('[data-tab="decouverte"]').classList.toggle('done',progress.decouverte>=80);
+  document.querySelector('[data-tab="m1"]').classList.toggle('done',progress.m1>=80);
+  document.querySelector('[data-tab="m2"]').classList.toggle('done',progress.m2>=80);
+  document.querySelector('[data-tab="m3"]').classList.toggle('done',progress.m3>=80);
+}
+
+/* ---------- Onglets ---------- */
+document.querySelectorAll('.tab').forEach(t=>t.addEventListener('click',()=>{
+  document.querySelectorAll('.tab').forEach(x=>x.classList.remove('active'));
+  document.querySelectorAll('.panel').forEach(x=>x.classList.remove('active'));
+  t.classList.add('active');document.getElementById(t.dataset.tab).classList.add('active');
+  window.scrollTo({top:0,behavior:'smooth'});
+}));
+
+/* ---------- Champs génériques ---------- */
+function gradeFields(container){
+  const fields=container.querySelectorAll('[data-ans]');let ok=0,total=0;
+  fields.forEach(f=>{
+    total++;const good=matchAns(f.value,f.dataset.ans);
+    f.classList.toggle('ok',good);
+    f.classList.toggle('ko',!good && f.value.trim()!=='');
+    if(!good && f.value.trim()==='')f.classList.remove('ko');
+    if(good){ok++;(f.closest('.field')||f.closest('.bubble'))?.classList.add('show-hint');}
+  });
+  return {ok,total};
+}
+
+/* ---------- Découverte ---------- */
+function checkDecouverte(){
+  const {ok,total}=gradeFields(document.getElementById('decouverte'));
+  document.getElementById('scoreDecouverte').textContent=`${ok}/${total} ✓`;
+  progress.decouverte=Math.round(ok/total*100);updateGlobal();
+  toast(ok===total?'Parfait, veille complète ! 🎉':`${ok}/${total} bonnes réponses`);
+}
+function revealDecouverte(){
+  document.querySelectorAll('#decouverte [data-ans]').forEach(f=>{f.classList.add('ok');f.classList.remove('ko');(f.closest('.field')||f.closest('.bubble'))?.classList.add('show-hint');});
+  document.getElementById('scoreDecouverte').textContent='Correction affichée';
+  progress.decouverte=100;updateGlobal();
+}
+
+/* ================= MISSION 1 : PLANNING ================= */
+const M1_JOURS=[
+  {l:"Lundi",d:"22/06"},{l:"Mardi",d:"23/06"},{l:"Mercredi",d:"24/06",today:true},{l:"Jeudi",d:"25/06"},{l:"Vendredi",d:"26/06"}
+];
+const M1_CONS=[
+  {n:"Inès Caron",dom:"Auto / 2-roues"},
+  {n:"Mehdi Aubert",dom:"Habitation"},
+  {n:"Claire Fontaine",dom:"Santé / Prévoyance"},
+  {n:"Yann Morel",dom:"Épargne / Pro"}
+];
+// grille[conseiller][jour] = [ {txt, cls} ... ]
+let M1_GRID=[
+  [ [{t:"RDV M. Diallo — devis auto",c:"c-rdv"}], [{t:"RDV Mme Martin — changt véhicule",c:"c-rdv"}], [{t:"RDV 10h M. Diallo — finalisation auto",c:"c-rdv"}], [{t:"Formation",c:"c-form"}], [{t:"Perm. tél.",c:"c-tel"}] ],
+  [ [{t:"Perm. tél.",c:"c-tel"},{t:"RDV M. Petit — contrat habitation",c:"c-rdv"}], [{t:"RDV Mme Leroy — devis habitation",c:"c-rdv"},{t:"RDV M. Faure — sinistre habitation",c:"c-rdv"}], [{t:"RDV 14h30 Mme Berger — dégât des eaux",c:"c-rdv"},{t:"Dispo 15h-18h",c:"c-free"}], [{t:"RDV M. Nguyen — contrat habitation",c:"c-rdv"}], [{t:"Télétravail",c:"c-tt"}] ],
+  [ [{t:"RDV Mme Garnier — prévoyance",c:"c-rdv"}], [{t:"Perm. tél.",c:"c-tel"}], [{t:"Perm. tél.",c:"c-tel"},{t:"RDV 16h Mme Roy — prévoyance",c:"c-rdv"}], [{t:"RDV M. Benali — compl. santé",c:"c-rdv"}], [{t:"RDV Mme Simon — santé",c:"c-rdv"},{t:"RDV M. Moreau — prévoyance",c:"c-rdv"}] ],
+  [ [{t:"Réunion",c:"c-reu"},{t:"RDV M. Haddad — livret épargne",c:"c-rdv"}], [{t:"RDV Mme Lopez — épargne",c:"c-rdv"}], [{t:"Réunion",c:"c-reu"}], [{t:"Télétravail",c:"c-tt"}], [{t:"RDV Mme Colin — placement pro",c:"c-rdv"}] ]
+];
+function renderPlanning(){
+  const tbl=document.getElementById('planning-table');
+  let html='<thead><tr><th>Conseiller</th>';
+  M1_JOURS.forEach(j=>{html+=`<th class="${j.today?'today':''}">${j.l}<br><small style="font-weight:400">${j.d}${j.today?' · auj.':''}</small></th>`;});
+  html+='</tr></thead><tbody>';
+  M1_CONS.forEach((c,ci)=>{
+    html+=`<td class="name">${c.n}<small>${c.dom}</small></td>`;
+    html='<tr>'+html;
+    M1_JOURS.forEach((j,ji)=>{
+      html+='<td>';
+      (M1_GRID[ci][ji]||[]).forEach(cell=>{html+=`<div class="cell ${cell.c}">${cell.t}</div>`;});
+      html+='</td>';
+    });
+    html+='</tr>';
+  });
+  html+='</tbody>';
+  tbl.innerHTML=html;
+}
+function addToPlanning(ci,ji,txt){
+  M1_GRID[ci][ji].push({t:txt,c:'c-rdv added'});
+  renderPlanning();
+}
+function addJournal(time,txt,ok){
+  const body=document.getElementById('journal-body');
+  const e=document.createElement('div');e.className='j-entry';
+  e.innerHTML=`<span class="j-time">${time}</span><span class="${ok?'j-ok':'j-nok'}">${txt}</span>`;
+  body.appendChild(e);body.scrollTop=body.scrollHeight;
+}
+
+/* ================= MISSION 1 : SITUATIONS ================= */
+const M1_SIT=[
+ {id:1,titre:"Mme Roy — déplacer un RDV",icon:"🗓️",col:"#3b6fb6",bg:"#e7eefb",badge:"Mer. 24/06 · 9h30",badgebg:"#e7eefb",badgec:"#16407a",
+  texte:"<b>Mme Roy</b> se présente à l'accueil. Elle avait un rendez-vous aujourd'hui à 16h avec Claire Fontaine pour un sujet de prévoyance, mais elle a un contretemps familial et souhaite le déplacer.",
+  quote:"Bonjour, j'avais rendez-vous aujourd'hui à 16h avec Mme Fontaine, mais je ne pourrai pas venir. Est-ce que je peux déplacer le rendez-vous ?",
+  tags:["Prévoyance","Claire Fontaine"],
+  corrige:"Conseiller : <b>Claire Fontaine</b> (Santé/Prévoyance). Action : <b>déplacer</b> le RDV de 16h. Proposer une disponibilité de Claire Fontaine, par exemple <b>vendredi 26/06</b>. Réponse d'accueil : rassurer, reformuler la demande de report, confirmer le nouveau créneau.",
+  qs:[
+   {q:"1. Conseiller à mobiliser",opts:["Claire Fontaine (Santé / Prévoyance)","Inès Caron (Auto)","Yann Morel (Épargne)"],a:0},
+   {q:"2. Action à réaliser",opts:["Déplacer le rendez-vous existant","Créer un nouveau dossier","Orienter vers un autre conseiller"],a:0},
+   {q:"3. Créneau proposé",opts:["Un créneau libre de Claire Fontaine (ex. vendredi 26/06)","Aujourd'hui 14h avec Inès Caron","Tout de suite sans RDV"],a:0}
+  ],
+  add:{ci:2,ji:4,txt:"RDV Mme Roy — prévoyance (reporté)"},
+  jr:["09:30","Mme Roy : RDV prévoyance reporté → créneau Claire Fontaine vendredi."]},
+
+ {id:2,titre:"M. El Mansouri — dégât des eaux",icon:"💧",col:"#e277a0",bg:"#fdeaef",badge:"Mer. 24/06 · 15h30",badgebg:"#e7eefb",badgec:"#16407a",
+  texte:"<b>M. El Mansouri</b> arrive à l'agence. Il explique avoir subi un dégât des eaux dans son appartement et souhaite déclarer le sinistre rapidement.",
+  quote:"J'ai eu un dégât des eaux chez moi hier soir. Je voudrais savoir comment déclarer le sinistre et quels documents il faut fournir.",
+  tags:["Habitation","Sinistre"],
+  corrige:"Conseiller : <b>Mehdi Aubert</b> (Habitation). Action : <b>déclaration de sinistre dégât des eaux</b>. Mehdi Aubert est <b>disponible cet après-midi 15h-18h</b> → orientation immédiate. Réponse : écouter, rassurer, indiquer les pièces à fournir (constat, photos…).",
+  qs:[
+   {q:"1. Conseiller à mobiliser",opts:["Mehdi Aubert (Habitation)","Claire Fontaine (Santé)","Yann Morel (Épargne)"],a:0},
+   {q:"2. Action à réaliser",opts:["Orienter pour une déclaration de sinistre habitation","Ouvrir un contrat épargne","Faire une attestation"],a:0},
+   {q:"3. Créneau / orientation",opts:["Mehdi Aubert dispo 15h-18h aujourd'hui : orientation immédiate","Attendre vendredi","Permanence téléphonique demain"],a:0}
+  ],
+  add:{ci:1,ji:2,txt:"M. El Mansouri — sinistre dégât des eaux"},
+  jr:["15:30","M. El Mansouri orienté vers Mehdi Aubert (dispo 15h-18h)."]},
+
+ {id:3,titre:"Mme Lopez — dépôt sur livret",icon:"💶",col:"#1f9d57",bg:"#e7f6ee",badge:"Ven. 26/06 · 10h15",badgebg:"#e7f6ee",badgec:"#13643a",
+  texte:"<b>Mme Lopez</b> se présente à l'accueil. Elle souhaite déposer de l'argent sur son livret d'épargne et veut vérifier si l'opération est possible en agence.",
+  quote:"Bonjour, je voudrais déposer de l'argent sur mon livret d'épargne. Est-ce que quelqu'un peut me recevoir ?",
+  tags:["Épargne","Yann Morel"],
+  corrige:"Conseiller : <b>Yann Morel</b> (Épargne/Pro). Action : <b>expliquer que le dépôt d'espèces ne se fait pas à l'accueil</b> et programmer un RDV conseil. Créneau : disponibilité de Yann Morel (vendredi). Posture : ne jamais encaisser à l'accueil, orienter avec tact.",
+  qs:[
+   {q:"1. Conseiller à mobiliser",opts:["Yann Morel (Épargne / Pro)","Inès Caron (Auto)","Mehdi Aubert (Habitation)"],a:0},
+   {q:"2. Action à réaliser",opts:["Expliquer la procédure et programmer un RDV conseil","Encaisser l'argent à l'accueil","Refuser la cliente"],a:0},
+   {q:"3. Créneau proposé",opts:["Un RDV avec Yann Morel (créneau dispo vendredi)","Tout de suite à l'accueil","Avec Claire Fontaine"],a:0}
+  ],
+  add:{ci:3,ji:4,txt:"RDV Mme Lopez — dépôt livret épargne"},
+  jr:["10:15","Mme Lopez : procédure expliquée, RDV conseil Yann Morel proposé."]},
+
+ {id:4,titre:"M. Petit — attestation habitation",icon:"📄",col:"#0c447c",bg:"#e3f2fd",badge:"Jeu. 25/06 · 15h00",badgebg:"#e3f2fd",badgec:"#0c447c",
+  texte:"<b>M. Petit</b> arrive à l'accueil. Son bailleur lui demande une attestation d'assurance habitation à jour. Il souhaite l'obtenir rapidement.",
+  quote:"Mon propriétaire me demande une attestation habitation. J'en ai besoin rapidement, est-ce que vous pouvez me la fournir ?",
+  tags:["Habitation","Demande simple"],
+  corrige:"Demande <b>simple</b> traitable à l'accueil : <b>édition d'une attestation d'assurance habitation</b> (domaine de Mehdi Aubert). Créneau : <b>traitement immédiat, sans RDV</b>. Réponse : fournir l'attestation tout de suite, vérifier le contrat.",
+  qs:[
+   {q:"1. Traitement / domaine",opts:["Demande simple traitable à l'accueil (Habitation — Mehdi Aubert)","Yann Morel (Épargne)","Claire Fontaine (Santé)"],a:0},
+   {q:"2. Action à réaliser",opts:["Éditer / fournir l'attestation habitation","Ouvrir un sinistre","Créer un contrat auto"],a:0},
+   {q:"3. Créneau / orientation",opts:["Traitement immédiat à l'accueil (pas besoin de RDV)","RDV obligatoire la semaine prochaine","Permanence téléphonique uniquement"],a:0}
+  ],
+  add:null,
+  jr:["15:00","M. Petit : attestation habitation éditée immédiatement à l'accueil."]}
+];
+
+const m1Done=new Set();
+function buildM1(){
+  const nav=document.getElementById('sit-nav');
+  const cont=document.getElementById('situations-container');
+  M1_SIT.forEach(s=>{
+    const btn=document.createElement('button');btn.className='sit-tab';btn.id='stab-'+s.id;btn.textContent='Sit. '+s.id;
+    btn.onclick=()=>showSit(s.id);nav.appendChild(btn);
+    const card=document.createElement('div');card.className='sit-card';card.id='scard-'+s.id;
+    let h=`<div class="ch"><span class="si" style="background:${s.col}22">${s.icon}</span><span class="ct">${s.titre}</span><span class="cb" style="background:${s.badgebg};color:${s.badgec}">${s.badge}</span></div>
+      <div class="cbody">${s.texte}<div class="quote">« ${s.quote} »</div><div>${s.tags.map(t=>`<span class="tag">🏷️ ${t}</span>`).join(' ')}</div></div>`;
+    s.qs.forEach((q,qi)=>{
+      h+=`<div class="q-block" data-sid="${s.id}" data-qi="${qi}"><div class="q">${q.q}</div>`;
+      q.opts.forEach((o,oi)=>{h+=`<div class="opt" data-oi="${oi}"><span class="mk"></span><span>${o}</span></div>`;});
+      h+=`</div>`;
+    });
+    h+=`<div class="feedback" id="sfb-${s.id}"></div>
+      <div class="corrige-box" id="scor-${s.id}"><b>Corrigé —</b> ${s.corrige}</div>
+      <div class="sit-actions">
+        <button class="btn btn-primary" onclick="validerSit(${s.id})">Valider mes réponses</button>
+        <button class="btn btn-ghost" onclick="toggleCorr(${s.id})">Voir le corrigé</button>
+      </div>`;
+    card.innerHTML=h;cont.appendChild(card);
+  });
+  cont.querySelectorAll('.opt').forEach(opt=>opt.addEventListener('click',()=>{
+    const block=opt.closest('.q-block');
+    block.querySelectorAll('.opt').forEach(o=>o.classList.remove('sel'));
+    opt.classList.add('sel');
+  }));
+}
+function showSit(id){
+  document.querySelectorAll('.sit-card').forEach(c=>c.classList.remove('visible'));
+  document.querySelectorAll('.sit-tab').forEach(b=>b.classList.remove('active'));
+  document.getElementById('scard-'+id).classList.add('visible');
+  document.getElementById('stab-'+id).classList.add('active');
+}
+function toggleCorr(id){document.getElementById('scor-'+id).classList.toggle('show');}
+function validerSit(id){
+  const s=M1_SIT.find(x=>x.id===id);
+  const card=document.getElementById('scard-'+id);
+  let allGood=true,answered=true;
+  card.querySelectorAll('.q-block').forEach(block=>{
+    const qi=+block.dataset.qi;const correct=s.qs[qi].a;
+    const sel=block.querySelector('.opt.sel');
+    block.querySelectorAll('.opt').forEach(o=>o.classList.remove('correct','wrong'));
+    block.querySelector(`.opt[data-oi="${correct}"]`).classList.add('correct');
+    if(!sel){answered=false;allGood=false;return;}
+    if(+sel.dataset.oi!==correct){sel.classList.add('wrong');allGood=false;}
+  });
+  const fb=document.getElementById('sfb-'+id);
+  if(!answered){fb.className='feedback bad show';fb.textContent='Réponds aux 3 questions avant de valider.';return;}
+  if(allGood){
+    fb.className='feedback good show';fb.textContent='✓ Parfait ! Situation bien traitée, le planning est mis à jour.';
+    if(!m1Done.has(id)){
+      m1Done.add(id);
+      document.getElementById('stab-'+id).classList.add('done');
+      if(s.add)addToPlanning(s.add.ci,s.add.ji,s.add.txt);
+      addJournal(s.jr[0],s.jr[1],true);
+    }
+  } else {
+    fb.className='feedback bad show';fb.textContent='Certaines réponses sont à revoir (les bonnes sont en vert). Utilise « Voir le corrigé » si besoin.';
+  }
+  document.getElementById('scoreM1').textContent=`${m1Done.size}/4 ✓`;
+  progress.m1=Math.round(m1Done.size/4*100);updateGlobal();
+}
+function finishM1(){
+  document.getElementById('scoreM1').textContent=`${m1Done.size}/4 ✓`;
+  progress.m1=Math.round(m1Done.size/4*100);updateGlobal();
+  toast(m1Done.size===4?'Mission 1 terminée, bravo ! 🎉':`${m1Done.size}/4 situations traitées`);
+}
+
+/* ---------- Mission 2 ---------- */
+function checkM2Calc(){
+  let ok=0,total=0;
+  document.querySelectorAll('#m2-calc .calc-line').forEach(line=>{
+    total++;const inp=line.querySelector('input');
+    const ans=parseFloat(line.dataset.ans);const tol=parseFloat(line.dataset.tol||'0.01');
+    const v=parseFloat((inp.value||'').replace(',','.').replace(/[^\d.-]/g,''));
+    const good=!isNaN(v)&&Math.abs(v-ans)<=tol;
+    inp.classList.toggle('ok',good);inp.classList.toggle('ko',!good&&inp.value.trim()!=='');
+    if(good)ok++;
+  });
+  document.getElementById('scoreM2').textContent=`${ok}/${total} ✓`;
+  progress.m2=Math.round(ok/total*100);updateGlobal();
+  toast(ok===total?'Calculs justes, bravo ! 🎉':`${ok}/${total} calculs corrects`);
+}
+function revealM2Calc(){
+  document.querySelectorAll('#m2-calc .calc-line').forEach(line=>{
+    line.classList.add('reveal');const inp=line.querySelector('input');
+    inp.value=line.dataset.ans.replace('.',',');inp.classList.add('ok');inp.classList.remove('ko');
+  });
+  document.getElementById('scoreM2').textContent='Correction affichée';
+  progress.m2=Math.max(progress.m2,100);updateGlobal();
+}
+
+/* ---------- Mission 3 ---------- */
+function checkM3(){
+  const {ok,total}=gradeFields(document.getElementById('m3'));
+  document.getElementById('scoreM3').textContent=`${ok}/${total} ✓`;
+  progress.m3=Math.round(ok/total*100);updateGlobal();
+  toast(ok===total?'Fiche parfaitement saisie ! 🎉':`${ok}/${total} champs corrects`);
+}
+function revealM3(){
+  document.querySelectorAll('#m3 .field [data-ans]').forEach(f=>{
+    const ans=f.dataset.ans.split('|')[0];
+    if(f.tagName==='SELECT'){[...f.options].forEach(o=>{if(norm(o.text)===norm(ans))f.value=o.value;});}
+    else{f.value=ans.replace(/^./,c=>c.toUpperCase());}
+    f.classList.add('ok');f.classList.remove('ko');f.closest('.field')?.classList.add('show-hint');
+  });
+  document.getElementById('scoreM3').textContent='Correction affichée';
+  progress.m3=Math.max(progress.m3,100);updateGlobal();
+}
+function resetM3(){
+  document.querySelectorAll('#m3 .field [data-ans]').forEach(f=>{f.value='';f.classList.remove('ok','ko');f.closest('.field')?.classList.remove('show-hint');});
+  document.getElementById('scoreM3').textContent='';
+}
+
+/* ---------- Modèles & checklists ---------- */
+function toggleModel(id){document.getElementById(id).classList.toggle('show');}
+document.querySelectorAll('.check-list li').forEach(li=>li.addEventListener('click',()=>li.classList.toggle('checked')));
+
+/* ---------- Bilan ---------- */
+function showBilan(){
+  const p=progress;const moy=Math.round((p.decouverte+p.m1+p.m2+p.m3)/4);
+  let msg=`<div style="margin:10px 0;font-size:34px;font-weight:800">${moy} %</div>`;
+  msg+=`<div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;max-width:420px;margin:0 auto;text-align:left">
+    <div>Découverte entreprise</div><div style="text-align:right;font-weight:700">${p.decouverte} %</div>
+    <div>Mission 1 — Accueil</div><div style="text-align:right;font-weight:700">${p.m1} %</div>
+    <div>Mission 2 — Mécontentement</div><div style="text-align:right;font-weight:700">${p.m2} %</div>
+    <div>Mission 3 — Dossier client</div><div style="text-align:right;font-weight:700">${p.m3} %</div></div>`;
+  if(moy>=80)msg+=`<p style="margin-top:14px;color:#9fe7c0">🌟 Excellent travail ! Tu maîtrises l'accueil, l'orientation et le conseil au sociétaire.</p>`;
+  else if(moy>=50)msg+=`<p style="margin-top:14px;color:#ffd9a8">👍 Bon début ! Reprends les missions incomplètes pour progresser.</p>`;
+  else msg+=`<p style="margin-top:14px;color:#ffc7c7">Continue : complète chaque mission et utilise les corrigés pour t'entraîner.</p>`;
+  document.getElementById('bilan').innerHTML=msg;
+}
+
+/* ---------- Init ---------- */
+renderPlanning();
+buildM1();
+showSit(1);
+updateGlobal();
+</script>
+</body>
+</html>
